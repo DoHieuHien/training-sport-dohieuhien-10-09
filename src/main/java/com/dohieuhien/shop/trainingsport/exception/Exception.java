@@ -3,6 +3,9 @@ package com.dohieuhien.shop.trainingsport.exception;
 import feign.Feign;
 import feign.FeignException;
 import feign.RetryableException;
+import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.data.elasticsearch.NoSuchIndexException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -27,5 +30,18 @@ public class Exception {
     public ResponseEntity<Map<String, Object>> handleDown(RetryableException ex) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(Map.of("message", "Không kết nối được training-sport (chưa chạy hoặc timeout)"));
+    }
+
+    @ExceptionHandler(NoSuchIndexException.class)
+    public ResponseEntity<Map<String, Object>> handleNoIndex(NoSuchIndexException ex){
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                "message", "Chưa có dữ liệu trong Elasticsearch, hãy import leagues và matches vào ElasticSearch ở ImportData"));
+    }
+
+    @ExceptionHandler(DataAccessResourceFailureException.class)
+    public ResponseEntity<Map<String, Object>> handleDown(DataAccessResourceFailureException ex){
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
+                "message", "Không kết nối được ElasticSearch"
+        ));
     }
 }

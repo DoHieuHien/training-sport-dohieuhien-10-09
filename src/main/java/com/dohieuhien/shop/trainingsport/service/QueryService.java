@@ -12,10 +12,14 @@ import java.util.List;
 
 public interface QueryService {
 
-    PageResponse<LeagueRow> league(int page, int size);
-    List<LeagueOption> leagueOptions();
-    List<League> allLeagues();
+//      old code
+//    PageResponse<LeagueRow> league(int page, int size);
+//    List<LeagueOption> leagueOptions();
+//    List<League> allLeagues();
+//
+//    PageResponse<MatchRow> matches(String leagueShortcut, String leagueSeason, int page, int size);
+//    List<MatchRow> allMatches(String leagueShortcut, String leagueSeason);
 
-    PageResponse<MatchRow> matches(String leagueShortcut, String leagueSeason, int page, int size);
-    List<MatchRow> allMatches(String leagueShortcut, String leagueSeason);
+
+    List<LeagueOption> leagueOptions();
 }
