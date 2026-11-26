@@ -27,7 +27,7 @@ public class MatchEsDocument {
     private String leagueName;
 
     @Field(type = FieldType.Keyword)
-    private String matchDateName;
+    private String matchDateTime;
 
     @Field(type = FieldType.Keyword)
     private String matchDataTimeUTC;
@@ -39,7 +39,7 @@ public class MatchEsDocument {
     private String team1Name;
 
     @Field(type = FieldType.Text, analyzer = "folding")
-    private String tea2Name;
+    private String team2Name;
 
     @Field(type = FieldType.Keyword)
     private String score;

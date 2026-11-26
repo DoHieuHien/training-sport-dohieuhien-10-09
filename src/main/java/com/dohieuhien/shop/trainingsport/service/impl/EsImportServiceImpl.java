@@ -4,6 +4,7 @@ import com.dohieuhien.shop.trainingsport.document.League;
 import com.dohieuhien.shop.trainingsport.document.Match;
 import com.dohieuhien.shop.trainingsport.document.elasticSearch.LeagueEsDocument;
 import com.dohieuhien.shop.trainingsport.document.elasticSearch.MatchEsDocument;
+import com.dohieuhien.shop.trainingsport.dto.MatchApi;
 import com.dohieuhien.shop.trainingsport.dto.respond.ImportResult;
 import com.dohieuhien.shop.trainingsport.repository.LeagueRepo;
 import com.dohieuhien.shop.trainingsport.repository.MatchRepo;
@@ -22,7 +23,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 
 @Service
@@ -100,10 +103,36 @@ public class EsImportServiceImpl implements EsImportService {
         return new ImportResult("elasticsearch-leagues", fetched, inserted, updated);
     }
     private LeagueEsDocument toEs(League league) {
-        return null;
+        return LeagueEsDocument.builder()
+                .leagueId(league.getLeagueId())
+                .leagueName(league.getLeagueName())
+                .leagueShortcut(league.getLeagueShortcut())
+                .leagueSeason(league.getLeagueSeason())
+                .sportName(league.getSportName())
+                .lastImportedAt(league.getLastImportedAt() != null ? league.getLastImportedAt().toString() : null )
+                .build();
     }
-    private MatchEsDocument toEs(Match league) {
-        return null;
+    private MatchEsDocument toEs(Match match) {
+        return MatchEsDocument.builder().matchId(match.getMatchId())
+                .leagueShortcut(match.getLeagueShortcut())
+                .leagueSeason(match.getLeagueSeason())
+                .leagueName(match.getLeagueName())
+                .matchDateTime(match.getMatchDateTime())
+                .matchDataTimeUTC(match.getMatchDateTimeUTC())
+                .groupName(match.getGroup() != null ? match.getGroup().groupName() : null)
+                .team1Name(match.getTeam1() != null ? match.getTeam1().teamName() : null)
+                .team2Name(match.getTeam2() != null ? match.getTeam2().teamName() : null)
+                .score(finalScore(match))
+                .finished(match.getMatchIsFinished())
+                .lastImportedAt(match.getLastImportedAt() != null ? match.getLastImportedAt().toString() : null)
+                .build();
+    }
+
+    private String finalScore(Match match) {
+        if(match.getMatchResults() == null || match.getMatchResults().isEmpty()) return null;
+        MatchApi.Result r = match.getMatchResults().stream()
+                .filter(x -> Objects.equals(x.resultTypeID(), 2)).findFirst().orElseGet(() -> match.getMatchResults().stream().max(Comparator.comparing(x -> x.resultOrderID() == null ? 0 : x.resultOrderID())).orElse(null));
+        return r == null ? null : r.pointsTeam1() + " : " + r.pointsTeam2();
     }
 
     private int count(Iterable<?> items) {
