@@ -100,7 +100,7 @@ public class EsImportServiceImpl implements EsImportService {
         } while (page.hasNext());
 
         operations.indexOps(MatchEsDocument.class).refresh();
-        return new ImportResult("elasticsearch-leagues", fetched, inserted, updated);
+        return new ImportResult("elasticsearch-matches", fetched, inserted, updated);
     }
     private LeagueEsDocument toEs(League league) {
         return LeagueEsDocument.builder()
@@ -118,7 +118,7 @@ public class EsImportServiceImpl implements EsImportService {
                 .leagueSeason(match.getLeagueSeason())
                 .leagueName(match.getLeagueName())
                 .matchDateTime(match.getMatchDateTime())
-                .matchDataTimeUTC(match.getMatchDateTimeUTC())
+                .matchDateTimeUTC(match.getMatchDateTimeUTC())
                 .groupName(match.getGroup() != null ? match.getGroup().groupName() : null)
                 .team1Name(match.getTeam1() != null ? match.getTeam1().teamName() : null)
                 .team2Name(match.getTeam2() != null ? match.getTeam2().teamName() : null)

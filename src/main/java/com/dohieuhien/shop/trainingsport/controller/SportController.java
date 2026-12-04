@@ -40,6 +40,7 @@ public class SportController {
     public ImportResult importLeagues() {
         return importService.importLeagues();
     }
+
     @PostMapping("/matches/import")
     public ImportResult importMatches(@RequestParam String leagueShortcut,
                                       @RequestParam String leagueSeason) {
@@ -62,23 +63,24 @@ public class SportController {
     }
 
     @GetMapping("/leagues")
-    private PageResponse<LeagueRow> leagues (@RequestParam(required = false) String keyword,
-                                             @RequestParam(defaultValue = "0") int page,
-                                             @RequestParam(defaultValue = "10") int size){
+    public PageResponse<LeagueRow> leagues (@RequestParam(required = false) String keyword,
+                                            @RequestParam(defaultValue = "0") int page,
+                                            @RequestParam(defaultValue = "10") int size){
         return searchService.searchLeagues(keyword, page, size);
     }
 
-    private PageResponse<MatchRow> matches (@RequestParam(required = false) String shortcut,
-                                            @RequestParam(required = false) String season,
-                                            @RequestParam(required = false) String keyword,
-                                            @RequestParam(defaultValue = "0") int page,
-                                            @RequestParam(defaultValue = "10") int size){
-        return searchService.searchMatches(shortcut, season, keyword, page, size);
+    @GetMapping("/matches")
+    public PageResponse<MatchRow> matches (@RequestParam(required = false) String leagueShortcut,
+                                           @RequestParam(required = false) String leagueSeason,
+                                           @RequestParam(required = false) String keyword,
+                                           @RequestParam(defaultValue = "0") int page,
+                                           @RequestParam(defaultValue = "10") int size){
+        return searchService.searchMatches(leagueShortcut, leagueSeason, keyword, page, size);
     }
 
     @GetMapping("/leagues/export")
-    public ResponseEntity<byte[]> exportLeagues(@RequestParam(required = false) String key) {
-        List<List<Object>> rows = searchService.exportLeagues(key).stream()
+    public ResponseEntity<byte[]> exportLeagues(@RequestParam(required = false) String keyword) {
+        List<List<Object>> rows = searchService.exportLeagues(keyword).stream()
                 .map(l -> Arrays.<Object>asList(l.leagueId(), l.leagueName(), l.leagueShortcut(),
                         l.leagueSeason(), l.sportName(), l.lastImportedAt()))
                 .toList();
@@ -90,9 +92,9 @@ public class SportController {
     @GetMapping("/matches/export")
     public ResponseEntity<byte[]> exportMatches(@RequestParam(required = false) String leagueShortcut,
                                                 @RequestParam(required = false) String leagueSeason,
-                                                @RequestParam(required = false) String key) {
+                                                @RequestParam(required = false) String keyword) {
 
-        List<List<Object>> rows = searchService.exportMatches(leagueShortcut, leagueSeason, key).stream()
+        List<List<Object>> rows = searchService.exportMatches(leagueShortcut, leagueSeason, keyword).stream()
                 .map(m -> Arrays.<Object>asList(m.matchId(), m.leagueShortcut(), m.leagueSeason(),
                         m.matchDateTime(), m.groupName(), m.team1(), m.team2(), m.score(),
                         Boolean.TRUE.equals(m.finished()) ? "Đã kết thúc" : "Chưa kết thúc"))

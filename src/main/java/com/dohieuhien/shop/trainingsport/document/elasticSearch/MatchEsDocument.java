@@ -5,13 +5,17 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.elasticsearch.annotations.Document;
 import org.springframework.data.elasticsearch.annotations.Field;
 import org.springframework.data.elasticsearch.annotations.FieldType;
+import org.springframework.data.elasticsearch.annotations.Setting;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Document(indexName = "matches")
+@Setting(settingPath = "/es/analyzer.json")
 public class MatchEsDocument {
 
     @Id
@@ -30,7 +34,7 @@ public class MatchEsDocument {
     private String matchDateTime;
 
     @Field(type = FieldType.Keyword)
-    private String matchDataTimeUTC;
+    private String matchDateTimeUTC;
 
     @Field(type = FieldType.Text, analyzer = "folding")
     private String groupName;
